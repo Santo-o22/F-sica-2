@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plataforma Educacional de Física</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">🔬 Física MU/MUV</div>
+            <div class="nav-menu">
+                <button class="nav-link" onclick="navigateTo('home')">Início</button>
+                <button class="nav-link" onclick="navigateTo('simulation')">Simulação</button>
+                <button class="nav-link" onclick="navigateTo('theory')">Teoria</button>
+                <button class="nav-link" onclick="navigateTo('slides')">Slides</button>
+                <button class="nav-link" onclick="navigateTo('projects')">Projetos</button>
+                <button class="nav-link" onclick="navigateTo('chat')">Chat</button>
+                <button class="nav-link" onclick="navigateTo('feedback')">Feedback</button>
+                <button class="nav-link" id="adminLink" style="display:none;" onclick="navigateTo('admin')">Admin</button>
+            </div>
+            <div class="nav-controls">
+                <select id="languageSelect" onchange="changeLanguage(this.value)">
+                    <option value="pt-BR">🇧🇷 Português</option>
+                    <option value="en-US">🇺🇸 English</option>
+                    <option value="es-ES">🇪🇸 Español</option>
+                </select>
+                <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+                <div id="userInfo" class="user-info" style="display:none;">
+                    <span id="username"></span>
+                    <button onclick="logout()">Sair</button>
+                </div>
+                <button id="loginBtn" onclick="navigateTo('login')">Login</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Pages Container -->
+    <div class="pages-container">
+        <!-- HOME PAGE -->
+        <div id="homePage" class="page active">
+            <div class="hero-section">
+                <h1>Bem-vindo à Plataforma de Física</h1>
+                <p>Aprenda sobre Movimento Uniforme (MU) e Movimento Uniformemente Variado (MUV)</p>
+                <button class="btn-primary" onclick="navigateTo('simulation')">Começar Simulação</button>
+            </div>
+            <div class="features">
+                <div class="feature-card">
+                    <h3>🚗 Simulação Interativa</h3>
+                    <p>Veja os carritos se movendo em rampas diferentes</p>
+                </div>
+                <div class="feature-card">
+                    <h3>📚 Teoria Completa</h3>
+                    <p>Explicações passo a passo com fórmulas e cálculos</p>
+                </div>
+                <div class="feature-card">
+                    <h3>🎯 Exercícios</h3>
+                    <p>Pratique com exercícios aleatórios</p>
+                </div>
+                <div class="feature-card">
+                    <h3>📊 Gráficos</h3>
+                    <p>Visualize o movimento com gráficos</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- LOGIN PAGE -->
+        <div id="loginPage" class="page">
+            <div class="auth-container">
+                <div class="auth-form">
+                    <h2>Login</h2>
+                    <input type="text" id="loginUsername" placeholder="Usuário" class="auth-input">
+                    <div class="password-input-wrapper">
+                        <input type="password" id="loginPassword" placeholder="Senha" class="auth-input">
+                        <button class="toggle-password" onclick="togglePasswordVisibility('loginPassword')">👁️</button>
+                    </div>
+                    <button class="btn-primary" onclick="login()">Entrar</button>
+                    <p>Não tem conta? <a href="#" onclick="navigateTo('register')">Registre-se</a></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- REGISTER PAGE -->
+        <div id="registerPage" class="page">
+            <div class="auth-container">
+                <div class="auth-form">
+                    <h2>Registrar</h2>
+                    <input type="text" id="registerUsername" placeholder="Usuário (3-20 caracteres)" class="auth-input" maxlength="20">
+                    <input type="email" id="registerEmail" placeholder="Email" class="auth-input">
+                    <div class="password-input-wrapper">
+                        <input type="password" id="registerPassword" placeholder="Senha" class="auth-input">
+                        <button class="toggle-password" onclick="togglePasswordVisibility('registerPassword')">👁️</button>
+                    </div>
+                    <div id="nicknameValidation" class="validation-message"></div>
+                    <button class="btn-primary" onclick="register()">Registrar</button>
+                    <p>Já tem conta? <a href="#" onclick="navigateTo('login')">Faça login</a></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- SIMULATION PAGE -->
+        <div id="simulationPage" class="page">
+            <div class="simulation-container">
+                <h2>Simulação de Movimento</h2>
+                
+                <div class="simulation-controls">
+                    <div class="control-group">
+                        <label>Tipo de Movimento:</label>
+                        <select id="movementType" onchange="updateSimulation()">
+                            <option value="mu">Movimento Uniforme (MU)</option>
+                            <option value="muv">Movimento Uniformemente Variado (MUV)</option>
+                        </select>
+                    </div>
+                    <div class="control-group">
+                        <label>Velocidade Inicial (m/s):</label>
+                        <input type="range" id="initialVelocity" min="0" max="20" value="5" onchange="updateSimulation()">
+                        <span id="velocityDisplay">5 m/s</span>
+                    </div>
+                    <div class="control-group">
+                        <label>Aceleração (m/s²):</label>
+                        <input type="range" id="acceleration" min="0" max="10" value="2" onchange="updateSimulation()" id="accelInput">
+                        <span id="accelerationDisplay">2 m/s²</span>
+                    </div>
+                    <button class="btn-primary" onclick="startSimulation()">Iniciar</button>
+                    <button class="btn-secondary" onclick="pauseSimulation()">Pausar</button>
+                    <button class="btn-secondary" onclick="resetSimulation()">Reiniciar</button>
+                </div>
+
+                <div class="canvas-container">
+                    <canvas id="simulationCanvas" width="800" height="400"></canvas>
+                </div>
+
+                <div class="simulation-info">
+                    <div class="info-card">
+                        <h3>Posição (m)</h3>
+                        <p id="positionInfo">0</p>
+                    </div>
+                    <div class="info-card">
+                        <h3>Velocidade (m/s)</h3>
+                        <p id="velocityInfo">0</p>
+                    </div>
+                    <div class="info-card">
+                        <h3>Tempo (s)</h3>
+                        <p id="timeInfo">0</p>
+                    </div>
+                    <div class="info-card">
+                        <h3>Aceleração (m/s²)</h3>
+                        <p id="accelerationInfo">0</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- THEORY PAGE -->
+        <div id="theoryPage" class="page">
+            <div class="theory-container">
+                <h1>Teoria: MU e MUV</h1>
+
+                <div class="theory-section">
+                    <h2>📖 Movimento Uniforme (MU)</h2>
+                    <div class="theory-content">
+                        <h3>O que é?</h3>
+                        <p>Movimento Uniforme é quando um objeto se move com velocidade constante, percorrendo distâncias iguais em tempos iguais.</p>
+
+                        <h3>Características:</h3>
+                        <ul>
+                            <li>✓ Velocidade constante</li>
+                            <li>✓ Aceleração = 0</li>
+                            <li>✓ Trajetória retilínea</li>
+                            <li>✓ Distâncias iguais em tempos iguais</li>
+                        </ul>
+
+                        <h3>Fórmula Principal:</h3>
+                        <div class="formula-box">
+                            <strong>s = s₀ + vt</strong><br>
+                            <small>Onde: s = posição final | s₀ = posição inicial | v = velocidade | t = tempo</small>
+                        </div>
+
+                        <h3>Exemplo Prático:</h3>
+                        <div class="example-box">
+                            <p><strong>Problema:</strong> Um carro se move com velocidade constante de 60 km/h. Qual a distância percorrida em 2 horas?</p>
+                            <p><strong>Solução:</strong></p>
+                            <ol>
+                                <li>Identificar dados: v = 60 km/h, t = 2 h</li>
+                                <li>Usar fórmula: s = s₀ + vt</li>
+                                <li>Assumindo s₀ = 0: s = 0 + 60 × 2</li>
+                                <li>s = 120 km</li>
+                            </ol>
+                        </div>
+
+                        <h3>Gráficos do MU:</h3>
+                        <canvas id="muGraphs" width="600" height="300"></canvas>
+                    </div>
+                </div>
+
+                <div class="theory-section">
+                    <h2>📖 Movimento Uniformemente Variado (MUV)</h2>
+                    <div class="theory-content">
+                        <h3>O que é?</h3>
+                        <p>Movimento Uniformemente Variado é quando um objeto se move com aceleração constante, alterando sua velocidade de forma uniforme.</p>
+
+                        <h3>Características:</h3>
+                        <ul>
+                            <li>✓ Velocidade variável</li>
+                            <li>✓ Aceleração constante (≠ 0)</li>
+                            <li>✓ Mudança de velocidade uniforme</li>
+                            <li>✓ Pode ser acelerado ou retardado</li>
+                        </ul>
+
+                        <h3>Fórmulas Principais:</h3>
+                        <div class="formula-box">
+                            <strong>1) v = v₀ + at</strong><br>
+                            <small>Velocidade em função do tempo</small><br><br>
+                            <strong>2) s = s₀ + v₀t + ½at²</strong><br>
+                            <small>Posição em função do tempo</small><br><br>
+                            <strong>3) v² = v₀² + 2a(s - s₀)</strong><br>
+                            <small>Equação de Torricelli (sem usar tempo)</small>
+                        </div>
+
+                        <h3>Exemplo Prático:</h3>
+                        <div class="example-box">
+                            <p><strong>Problema:</strong> Um carro parte do repouso com aceleração de 5 m/s². Qual sua velocidade após 3 segundos?</p>
+                            <p><strong>Solução Passo a Passo:</strong></p>
+                            <ol>
+                                <li>Identificar dados: v₀ = 0 (repouso), a = 5 m/s², t = 3 s</li>
+                                <li>Escolher fórmula: v = v₀ + at (queremos v)</li>
+                                <li>Substituir valores: v = 0 + 5 × 3</li>
+                                <li>Calcular: v = 15 m/s</li>
+                            </ol>
+                        </div>
+
+                        <h3>Gráficos do MUV:</h3>
+                        <canvas id="muvGraphs" width="600" height="300"></canvas>
+                    </div>
+                </div>
+
+                <div class="theory-section">
+                    <h2>🎯 Exercício Aleatório</h2>
+                    <div class="exercise-box">
+                        <p id="exerciseText"></p>
+                        <input type="text" id="exerciseAnswer" placeholder="Digite sua resposta">
+                        <button class="btn-primary" onclick="checkExercise()">Verificar</button>
+                        <p id="exerciseFeedback"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDES PAGE -->
+        <div id="slidesPage" class="page">
+            <div class="slides-container">
+                <h2>📊 Slides Educacionais</h2>
+                
+                <div class="slides-viewer">
+                    <div class="slide active" id="slide-0">
+                        <h2>Introdução ao Movimento</h2>
+                        <div class="slide-content">
+                            <p>O movimento é um dos conceitos fundamentais da física.</p>
+                            <p>Existem vários tipos de movimento, mas vamos focar em dois:</p>
+                            <ul>
+                                <li>🟢 Movimento Uniforme (MU)</li>
+                                <li>🔵 Movimento Uniformemente Variado (MUV)</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="slide" id="slide-1">
+                        <h2>Movimento Uniforme (MU)</h2>
+                        <div class="slide-content">
+                            <p><strong>Definição:</strong> Movimento com velocidade constante</p>
+                            <p><strong>Fórmula:</strong> s = s₀ + vt</p>
+                            <p><strong>Características:</strong></p>
+                            <ul>
+                                <li>Velocidade não muda</li>
+                                <li>Aceleração = 0</li>
+                                <li>Distâncias iguais em tempos iguais</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="slide" id="slide-2">
+                        <h2>Gráficos do MU</h2>
+                        <div class="slide-content">
+                            <canvas id="slideGraphMU" width="500" height="300"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="slide" id="slide-3">
+                        <h2>Movimento Uniformemente Variado (MUV)</h2>
+                        <div class="slide-content">
+                            <p><strong>Definição:</strong> Movimento com aceleração constante</p>
+                            <p><strong>Fórmulas:</strong></p>
+                            <ul>
+                                <li>v = v₀ + at</li>
+                                <li>s = s₀ + v₀t + ½at²</li>
+                                <li>v² = v₀² + 2a·Δs</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="slide" id="slide-4">
+                        <h2>Exemplos de MUV</h2>
+                        <div class="slide-content">
+                            <p><strong>Queda Livre:</strong> Objeto caindo sob ação da gravidade (g = 9,8 m/s²)</p>
+                            <p><strong>Aceleração de Carro:</strong> Carro saindo do repouso</p>
+                            <p><strong>Freagem:</strong> Carro reduzindo velocidade (aceleração negativa)</p>
+                        </div>
+                    </div>
+
+                    <div class="slide" id="slide-5">
+                        <h2>Comparação: MU vs MUV</h2>
+                        <div class="slide-content">
+                            <table class="comparison-table">
+                                <tr>
+                                    <th>Aspecto</th>
+                                    <th>MU</th>
+                                    <th>MUV</th>
+                                </tr>
+                                <tr>
+                                    <td>Velocidade</td>
+                                    <td>Constante</td>
+                                    <td>Variável</td>
+                                </tr>
+                                <tr>
+                                    <td>Aceleração</td>
+                                    <td>Zero</td>
+                                    <td>Constante (≠0)</td>
+                                </tr>
+                                <tr>
+                                    <td>Gráfico v×t</td>
+                                    <td>Reta horizontal</td>
+                                    <td>Reta inclinada</td>
+                                </tr>
+                                <tr>
+                                    <td>Gráfico s×t</td>
+                                    <td>Reta inclinada</td>
+                                    <td>Parábola</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="slides-controls">
+                    <button class="btn-secondary" onclick="previousSlide()">← Anterior</button>
+                    <span id="slideCounter">1 / 6</span>
+                    <button class="btn-secondary" onclick="nextSlide()">Próximo →</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- PROJECTS PAGE -->
+        <div id="projectsPage" class="page">
+            <div class="projects-container">
+                <h2>📸 Projetos e Demonstrações</h2>
+                <div class="projects-grid" id="projectsGrid">
+                    <!-- Projetos serão carregados aqui dinamicamente -->
+                </div>
+            </div>
+        </div>
+
+        <!-- CHAT PAGE -->
+        <div id="chatPage" class="page">
+            <div class="chat-container">
+                <h2>💬 Chat da Comunidade</h2>
+                <div class="chat-box">
+                    <div class="chat-messages" id="chatMessages"></div>
+                    <div class="chat-input-area">
+                        <input type="text" id="chatInput" placeholder="Digite sua mensagem..." />
+                        <button onclick="sendMessage()">Enviar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- FEEDBACK PAGE -->
+        <div id="feedbackPage" class="page">
+            <div class="feedback-container">
+                <h2>📝 Feedback</h2>
+                <textarea id="feedbackText" placeholder="Seu feedback..."></textarea>
+                <button class="btn-primary" onclick="submitFeedback()">Enviar Feedback</button>
+            </div>
+        </div>
+
+        <!-- ADMIN PAGE -->
+        <div id="adminPage" class="page">
+            <div class="admin-container">
+                <h2>🔧 Painel Administrativo</h2>
+                
+                <!-- Admin Tabs -->
+                <div class="admin-tabs">
+                    <button class="tab-button active" onclick="switchAdminTab('users')">Usuários</button>
+                    <button class="tab-button" onclick="switchAdminTab('chat')">Chat</button>
+                    <button class="tab-button" onclick="switchAdminTab('feedback')">Feedback</button>
+                    <button class="tab-button" onclick="switchAdminTab('logs')">Logs</button>
+                    <button class="tab-button" onclick="switchAdminTab('videos')">Vídeos</button>
+                    <button class="tab-button" onclick="switchAdminTab('activities')">Atividades</button>
+                </div>
+
+                <!-- Users Tab -->
+                <div id="usersTab" class="tab-content active">
+                    <h3>Gerenciamento de Usuários</h3>
+                    <div class="admin-form">
+                        <input type="text" id="adminUsername" placeholder="Usuário para mutar">
+                        <input type="number" id="adminMinutes" placeholder="Minutos" min="1">
+                        <button onclick="muteUser()">Mutar</button>
+                        <button onclick="unmuteUser()">Desmutar</button>
+                    </div>
+                    <div id="usersList" class="admin-list"></div>
+                </div>
+
+                <!-- Chat Tab -->
+                <div id="chatTab" class="tab-content">
+                    <h3>Gerenciamento de Chat</h3>
+                    <div id="chatList" class="admin-list"></div>
+                </div>
+
+                <!-- Feedback Tab -->
+                <div id="feedbackTab" class="tab-content">
+                    <h3>Gerenciamento de Feedback</h3>
+                    <div id="feedbackList" class="admin-list"></div>
+                </div>
+
+                <!-- Logs Tab -->
+                <div id="logsTab" class="tab-content">
+                    <h3>Logs do Sistema</h3>
+                    <div id="logsList" class="admin-list"></div>
+                </div>
+
+                <!-- Videos Tab -->
+                <div id="videosTab" class="tab-content">
+                    <h3>Gerenciamento de Vídeos</h3>
+                    <div class="admin-form">
+                        <input type="text" id="videoTitle" placeholder="Título do Vídeo">
+                        <input type="text" id="videoUrl" placeholder="URL do Embed">
+                        <select id="videoType">
+                            <option value="MU">MU</option>
+                            <option value="MUV">MUV</option>
+                        </select>
+                        <button onclick="addVideo()">Adicionar Vídeo</button>
+                    </div>
+                    <div id="videosList" class="admin-list"></div>
+                </div>
+
+                <!-- Activities Tab -->
+                <div id="activitiesTab" class="tab-content">
+                    <h3>Gerenciamento de Atividades</h3>
+                    <div class="admin-form">
+                        <input type="text" id="activityTitle" placeholder="Título">
+                        <textarea id="activityDescription" placeholder="Descrição"></textarea>
+                        <input type="text" id="activityImage" placeholder="URL da Imagem">
+                        <select id="activityType">
+                            <option value="MU">MU</option>
+                            <option value="MUV">MUV</option>
+                        </select>
+                        <button onclick="addActivity()">Adicionar Atividade</button>
+                    </div>
+                    <div id="activitiesList" class="admin-list"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Container -->
+    <div id="notificationContainer" class="notification-container"></div>
+
+    <script src="app.js"></script>
+</body>
+                  </html>
